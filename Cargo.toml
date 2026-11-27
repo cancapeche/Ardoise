@@ -1,0 +1,49 @@
+[package]
+name = "ardoise"
+version = "0.17.4"
+edition = "2021"
+description = "Deck tracker Hearthstone 100% local, fait maison, en Rust"
+license = "MIT"
+default-run = "ardoise"
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+chrono = { version = "0.4", features = ["serde"] }
+dirs = "5"
+eframe = { version = "0.31", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
+flate2 = "1"
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Images des cartes (téléchargées une fois depuis HearthstoneJSON puis gardées en cache)
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+ureq = "2"
+
+# Outil de génération de la base de cartes (CardDefs.xml -> assets/cards.json.gz)
+quick-xml = { version = "0.37", optional = true }
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_Graphics_Gdi", "Win32_UI_Input_KeyboardAndMouse", "Win32_System_Diagnostics_Debug"] }
+# Icône dans la zone de notification
+tray-icon = { version = "0.19", default-features = false }
+
+
+[features]
+build-cards = ["dep:quick-xml"]
+
+[[bin]]
+name = "ardoise"
+path = "src/main.rs"
+
+[[bin]]
+name = "build_cards"
+path = "src/bin/build_cards.rs"
+required-features = ["build-cards"]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
+
+[build-dependencies]
+embed-resource = "3"
